@@ -142,11 +142,68 @@ class IndexService {
     if (isset($applicableEntities) && !empty($applicableEntities)) {
       if (array_key_exists($entity->getEntityTypeId(), $applicableEntities)) {
         if (in_array($entity->bundle(), $applicableEntities[$entity->getEntityTypeId()])) {
+          // Check domain restriction if domains are selected.
+          if (!$this->isEntityInSelectedDomains($entity)) {
+            return FALSE;
+          }
           return TRUE;
         }
       }
     }
 
+    return FALSE;
+  }
+
+  /**
+   * Check if entity belongs to selected domains.
+   *
+   * @param $entity
+   *   The entity to check.
+   *
+   * @return bool
+   *   TRUE if entity is in selected domains or no domains selected, FALSE otherwise.
+   */
+  protected function isEntityInSelectedDomains($entity) {
+    $selectedDomains = $this->state->get('i_domains');
+
+    // If no domains are selected, allow all entities.
+    if (empty($selectedDomains) || !is_array($selectedDomains)) {
+      return TRUE;
+    }
+
+    // Filter out empty values from checkboxes.
+    $selectedDomains = array_filter($selectedDomains);
+    if (empty($selectedDomains)) {
+      return TRUE;
+    }
+
+    // Check if the entity has domain access field.
+    if ($entity->hasField('field_domain_access')) {
+      $entityDomains = $entity->get('field_domain_access')->getValue();
+
+      // Check if any of the entity's domains are in the selected domains.
+      foreach ($entityDomains as $domain) {
+        if (isset($domain['target_id']) && in_array($domain['target_id'], $selectedDomains)) {
+          return TRUE;
+        }
+      }
+
+      // Entity has domain field but none match selected domains.
+      return FALSE;
+    }
+
+    // Check alternative domain field name.
+    if ($entity->hasField('field_domain_all_affiliates')) {
+      // If "all affiliates" is checked, allow the entity.
+      $allAffiliates = $entity->get('field_domain_all_affiliates')->value;
+      if ($allAffiliates) {
+        return TRUE;
+      }
+    }
+
+    // If entity doesn't have domain fields, check if it should be excluded.
+    // By default, if domains are selected but entity has no domain field,
+    // we exclude it to be safe.
     return FALSE;
   }
 

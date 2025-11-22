@@ -58,6 +58,13 @@ class IndexSettingsForm extends FormBase {
   protected $indexService;
 
   /**
+   * The module handler service.
+   *
+   * @var \Drupal\Core\Extension\ModuleHandlerInterface
+   */
+  protected $moduleHandler;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container) {
@@ -68,6 +75,7 @@ class IndexSettingsForm extends FormBase {
     $instance->entityTypeManager = $container->get('entity_type.manager');
     $instance->entityTypeBundleInfo = $container->get('entity_type.bundle.info');
     $instance->indexService = $container->get('indexing_api.index');
+    $instance->moduleHandler = $container->get('module_handler');
     return $instance;
   }
 
@@ -132,6 +140,18 @@ class IndexSettingsForm extends FormBase {
       ],
       '#required' => TRUE,
     ];
+
+    // Domain selection.
+    $domain_options = $this->getDomainOptions();
+    if (!empty($domain_options)) {
+      $form['container']['i_domains'] = [
+        '#type' => 'checkboxes',
+        '#title' => $this->t('Domains'),
+        '#description' => $this->t('Select the domains for which entities should be indexed. If no domains are selected, all entities will be indexed regardless of domain.'),
+        '#options' => $domain_options,
+        '#default_value' => $this->state->get('i_domains') ?: [],
+      ];
+    }
 
     $form['indexing_options'] = [
       '#type' => 'fieldset',
@@ -220,6 +240,7 @@ class IndexSettingsForm extends FormBase {
     $hostname = $form_state->getValue('i_hostname');
     $end_point = $form_state->getValue('i_end_point');
     $scope = $form_state->getValue('i_scope');
+    $domains = $form_state->getValue('i_domains');
 
     // Make file permanent.
     if (isset($file_id[0])) {
@@ -242,6 +263,43 @@ class IndexSettingsForm extends FormBase {
     $this->state->set('i_hostname', $hostname);
     $this->state->set('i_end_point', $end_point);
     $this->state->set('i_scope', $scope);
+
+    // Save selected domains (filter out unchecked values).
+    if ($domains) {
+      $selected_domains = array_filter($domains);
+      $this->state->set('i_domains', $selected_domains);
+    }
+    else {
+      $this->state->set('i_domains', []);
+    }
+  }
+
+  /**
+   * Get available domain options.
+   *
+   * @return array
+   *   Array of domain options keyed by domain ID.
+   */
+  protected function getDomainOptions() {
+    $options = [];
+
+    // Check if Domain Access module is installed.
+    if ($this->moduleHandler->moduleExists('domain')) {
+      try {
+        $domain_storage = $this->entityTypeManager->getStorage('domain');
+        $domains = $domain_storage->loadMultiple();
+
+        foreach ($domains as $domain) {
+          $options[$domain->id()] = $domain->label() . ' (' . $domain->getHostname() . ')';
+        }
+      }
+      catch (\Exception $e) {
+        // Domain module may not be properly configured.
+        $this->logger('indexing_api')->error('Error loading domains: @message', ['@message' => $e->getMessage()]);
+      }
+    }
+
+    return $options;
   }
 
 }
