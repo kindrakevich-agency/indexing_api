@@ -1,0 +1,16 @@
+name: 'Indexing API'
+type: module
+description: 'Integrates with Google Indexing API to update Google Index'
+package: 'SEO'
+core_version_requirement: ^10.2 || ^11
+configure: indexing_api.index_settings_form
+
+# Information added by Drupal.org packaging script on 2021-01-13
+# version: '1.0.0-alpha1'
+# project: 'indexing_api'
+# datestamp: 1610571830
+
+# Information added by Drupal.org packaging script on 2025-02-16
+version: '1.0.0-beta1'
+project: 'indexing_api'
+datestamp: 1739668791

@@ -1,0 +1,24 @@
+{
+  "name": "drupal/indexing_api",
+  "type": "drupal-module",
+  "description": "Integrates with Google Indexing API to update Google Index",
+  "keywords": ["Drupal", "index", "api", "Google", "SEO"],
+  "license": "GPL-2.0+",
+  "homepage": "https://www.drupal.org/project/indexing_api",
+  "require": {
+    "php": ">=7.0",
+    "google/apiclient": "^2.7"
+  },
+  "authors": [
+    {
+      "name": "I Stan",
+      "homepage": "https://www.drupal.org/u/istan",
+      "role": "Developer"
+    }
+  ],
+  "minimum-stability": "dev",
+  "support": {
+    "issues": "https://www.drupal.org/project/issues/indexing_api",
+    "source": "http://cgit.drupalcode.org/indexing_api"
+  }
+}

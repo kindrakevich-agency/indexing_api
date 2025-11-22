@@ -1,0 +1,14 @@
+indexing_api.index_settings_form:
+  path: '/admin/config/services/indexing-api'
+  defaults:
+    _form: '\Drupal\indexing_api\Form\IndexSettingsForm'
+    _title: 'Index API settings'
+  requirements:
+    _permission: 'administer google index api'
+indexing_api.assign_form:
+  path: '/admin/config/services/indexing-api/entity-assign/{entity_type_id}'
+  defaults:
+    _form: '\Drupal\indexing_api\Form\AssignForm'
+    _title: 'Entity settings'
+  requirements:
+    _permission: 'administer google index api'

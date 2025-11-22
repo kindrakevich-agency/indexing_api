@@ -1,0 +1,7 @@
+services:
+  logger.channel.indexing_api:
+    parent: logger.channel_base
+    arguments: ['indexing_api']
+  indexing_api.index:
+    class: Drupal\indexing_api\Service\IndexService
+    arguments: ['@state', '@logger.factory', '@entity_type.bundle.info']

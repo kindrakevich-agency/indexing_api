@@ -1,0 +1,62 @@
+<?php
+
+/**
+ * @file
+ * Contains indexing_api.module.
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Entity\EntityInterface;
+
+/**
+ * Implements hook_help().
+ */
+function indexing_api_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    // Main module help for the indexing_api module.
+    case 'help.page.indexing_api':
+      $output = '';
+      $output .= '<h3>' . t('About') . '</h3>';
+      $output .= '<p>' . t('Integrates with Google Indexing API to update Google index with new content published on the site') . '</p>';
+      return $output;
+
+    default:
+  }
+}
+
+/**
+ * Implements hook_entity_insert().
+ */
+function indexing_api_entity_insert(EntityInterface $entity) {
+  $indexing_api_service = \Drupal::service('indexing_api.index');
+  if ($indexing_api_service->isIndexable($entity)) {
+    $url = $entity->toUrl()->toString();
+    $alias = \Drupal::service('path_alias.manager')->getAliasByPath($url, \Drupal::languageManager()->getCurrentLanguage()->getId());
+    $indexing_api_service->performRequest('URL_UPDATED', $alias);
+  }
+
+}
+
+/**
+ * Implements hook_entity_update().
+ */
+function indexing_api_entity_update(EntityInterface $entity) {
+  $indexing_api_service = \Drupal::service('indexing_api.index');
+  if ($indexing_api_service->isIndexable($entity)) {
+    $url = $entity->toUrl()->toString();
+    $alias = \Drupal::service('path_alias.manager')->getAliasByPath($url, \Drupal::languageManager()->getCurrentLanguage()->getId());
+    $indexing_api_service->performRequest('URL_UPDATED', $alias);
+  }
+}
+
+/**
+ * Implements hook_entity_delete().
+ */
+function indexing_api_entity_delete(EntityInterface $entity) {
+  $indexing_api_service = \Drupal::service('indexing_api.index');
+  if ($indexing_api_service->isIndexable($entity)) {
+    $url = $entity->toUrl()->toString();
+    $alias = \Drupal::service('path_alias.manager')->getAliasByPath($url, \Drupal::languageManager()->getCurrentLanguage()->getId());
+    $indexing_api_service->performRequest('URL_DELETED function', $alias);
+  }
+}
